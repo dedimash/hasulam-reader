@@ -127,3 +127,10 @@
 @media(prefers-reduced-motion: reduce) {
   .hasulam-scan *, .hasulam-scan *::before, .hasulam-scan *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+.hasulam-scan .hs-editions { flex: 1 0 100%; min-width: 0; }
+.hasulam-scan .hs-editions select { width: 100%; max-width: 25rem; }
+.hasulam-scan .hs-credit { font-size: 14px; line-height: 1.65; color: var(--hs-muted); overflow-wrap: anywhere; }
+.hasulam-scan .hs-credit:not(:empty) { margin-top: 10px; border-inline-start: 3px solid var(--hs-blue); padding-inline-start: 10px; }
+.hasulam-scan .hs-credit p { margin: 4px 0 0; }
+.hasulam-scan .hs-credit a { text-decoration: underline; }

@@ -6,9 +6,9 @@
   const params = new URLSearchParams(location.search);
   const parashaId = full ? (params.get('parasha') || host.dataset.parasha) : host.dataset.parasha;
   const sourceKey = full && params.get('source') === 'zohar' ? 'zohar' : 'torah';
-  // Mount never initiates a remote load, including a carried-over Zohar choice.
+  // Only the local edition can load on arrival.
   const reader = window.HasulamScan.mount(host, {
-    mode: full ? 'full' : 'compact', parashaId, sourceKey,
+    mode: full ? 'full' : 'compact', parashaId, sourceKey, edition:full ? params.get('edition') : 'local',
     inputMode: full && !params.has('parasha') ? 'book' : 'parasha',
     fullReaderHref: host.dataset.fullHref
   });

@@ -1,5 +1,6 @@
 (function (global) {
   'use strict';
+  const readingAssets = new URL('.', document.currentScript?.src || location.href);
   const instances = new Set();
   const remoteCache = new Map();
   let sequence = 0;
@@ -233,6 +234,19 @@
       this.sourceTabs.append(this.torahButton, this.zoharButton);
       this.sourceHint = el('p', 'hs-source-hint');
       this.sourceRow.append(this.sourceTabs, this.sourceHint);
+      this.editions = el('div','hs-editions');
+      this.edition = el('select');
+      for (const [id,label] of [['sefaria','ספריא · מקור חיצוני'],['local','תורת אמת · באתר']]) {
+        const option = el('option','',label);
+        option.value = id;
+        this.edition.append(option);
+      }
+      this.edition.value = this.sourceKey === 'zohar' && this.options.edition === 'local' ? 'local' : 'sefaria';
+      this.edition.addEventListener('change',()=>this.changeSource('zohar'));
+      this.credit = el('div','hs-credit');
+      this.editions.append(this.field('מהדורת הזוהר',this.edition),this.credit);
+      this.editions.hidden = true;
+      this.sourceRow.append(this.editions);
       this.inner.append(this.sourceRow);
       this.stage = el('div', 'hs-stage');
       this.stage.setAttribute('aria-label','המילה הנוכחית');
@@ -392,6 +406,7 @@
         const url=new URL(this.options.fullReaderHref,location.href);
         url.searchParams.set('parasha',this.parashaId);
         url.searchParams.set('source',this.sourceKey);
+        if (this.sourceKey==='zohar' && this.edition.value==='local') url.searchParams.set('edition','local');
         this.fullLink.href=url.href;
       }
       this.parashaLabel.textContent=p?'פרשת '+p.heTitle:'בחירת פרשה';
@@ -399,6 +414,13 @@
       this.zoharButton.setAttribute('aria-pressed',String(this.sourceKey==='zohar'));
       this.sourceHint.textContent=this.sourceKey==='zohar'?'מילות הזוהר בארמית':'מילות הפרשה בתורה';
       if(!p){this.empty('הפרשה הזאת עדיין לא נמצאת במרחב הקריאה.');return;}
+      this.editions.hidden = false;
+      if (this.sourceKey === 'torah') this.edition.value = 'sefaria';
+      this.credit.replaceChildren();
+      if (this.sourceKey === 'zohar' && this.edition.value === 'local') {
+        this.loadToratEmet(p);
+        return;
+      }
       const source=p[this.sourceKey];
       if(!source||source.complete!==true){this.empty('נוסח מלא מאומת של המקור הזה עדיין לא צורף לפרשה. אפשר לבחור מקור אחר או להמשיך ללימוד.');return;}
       if(source.remoteLoad){
@@ -407,6 +429,48 @@
       }
       if(!Array.isArray(source.segments)||!source.segments.length){this.empty('נוסח מלא מאומת של המקור הזה עדיין לא צורף לפרשה. אפשר לבחור מקור אחר או להמשיך ללימוד.');return;}
       this.loadSource(source,p.id+':'+this.sourceKey);
+    }
+    async loadToratEmet(p) {
+      const request = this.request;
+      const {signal} = this.aborter = new AbortController();
+      const timer = setTimeout(()=>this.request===request && this.aborter?.abort(),15000);
+      this.empty('טוענים את נוסח תורת אמת מאתר הסולם…');
+      this.setStatus('ממתינים לטקסט המקומי.');
+      try {
+        const meta = p.toratEmet;
+        const url = new URL('torat-emet/'+encodeURIComponent(p.id)+'.json', readingAssets);
+        if (url.origin !== location.origin || !meta) throw new Error('Missing local mapping');
+        const response = await fetch(url,{signal,redirect:'error'});
+        if (!response.ok) throw new Error('Local source unavailable');
+        const raw = await response.arrayBuffer();
+        const digest = await crypto.subtle.digest('SHA-256',raw);
+        const hex = Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');
+        if (hex !== meta.sha256) throw new Error('Unexpected edition');
+        const book = JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));
+        if (book.id !== p.id || !book.credit || book.license !== 'CC BY-NC-SA 2.5' ||
+            book.segments.length !== meta.count || !meta.count) throw new Error('Incomplete edition');
+        if (request !== this.request || this.destroyed) return;
+        const license = el('a','',book.license);
+        license.dir = 'ltr';
+        license.href = book.licenseUrl;
+        license.target = '_blank';
+        license.rel = 'noopener noreferrer';
+        const link = el('a','','תורת אמת');
+        link.href = book.sourceUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        this.credit.replaceChildren(link,' · '+book.credit+' בכפוף לרישיון ',license,' · אסור בשימוש מסחרי');
+        const detail = el('p','','הניקוד לפי המקור, בחלק מהמילים אין ניקוד. '+meta.note);
+        this.credit.append(detail);
+        this.loadSource(book,p.id+':torat-emet');
+      } catch (_) {
+        if (request !== this.request || this.destroyed) return;
+        this.empty('לא ניתן לטעון את נוסח תורת אמת. נסו שוב או בחרו במהדורת ספריא.');
+        this.setStatus('הטעינה או אימות הקובץ לא הושלמו.',true);
+      } finally {
+        clearTimeout(timer);
+        if (request === this.request) this.aborter = null;
+      }
     }
     async loadRemoteSource(source, identity) {
       const request = this.request;
@@ -432,7 +496,7 @@
         this.loadSource(loaded, identity);
       } catch (error) {
         if (request !== this.request || signal.aborted || this.destroyed) return;
-        this.empty('הזוהר לא נטען. אפשר ללחוץ שוב על זוהר כדי לנסות מחדש, או לבחור בתנ״ך.');
+        this.empty('ספריא לא נטענה. אפשר לבחור בתורת אמת למעלה או ללחוץ שוב על זוהר.');
         this.setStatus(error?.message || 'בדקו את החיבור לאינטרנט ונסו שוב.', true);
       } finally {
         if (request === this.request) this.aborter = null;
