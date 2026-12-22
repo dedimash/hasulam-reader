@@ -69,6 +69,41 @@
     template.content.querySelectorAll('br').forEach(n => n.replaceWith(document.createTextNode(' ')));
     return (template.content.textContent || '').replace(/\{[פס]\}/g, '').replace(/\s+/g, ' ').trim();
   }
+  // Keep the selected edition and range. Sefaria may time out on one URL
+  // while serving the same text through its underscore form.
+  async function fetchZohar(url, signal) {
+    const plain = new URL(url);
+    plain.searchParams.set('return_format', 'text_only');
+    const alternate = new URL(plain);
+    alternate.pathname = alternate.pathname.replace(/%2C/gi, ',').replace(/%20/g, '_');
+    const preferPlain = /Zohar,_Vaye(?:ra|tzei)$/.test(alternate.pathname);
+    const encoded = new URL(plain);
+    encoded.pathname = encoded.pathname.replace(/,/g, '%2C').replace(/_/g, '%20');
+    const original = new URL(encoded);
+    original.searchParams.delete('return_format');
+    const urls = new Set([preferPlain ? alternate.href : url, alternate.href, encoded.href, original.href]);
+    if (preferPlain) urls.add(url);
+    let failure;
+    for (const candidate of urls) {
+      if (signal.aborted) throw signal.reason;
+      const attempt = new AbortController();
+      const cancel = () => attempt.abort();
+      signal.addEventListener('abort', cancel, { once: true });
+      const timer = setTimeout(cancel, 12000);
+      try {
+        const response = await fetch(candidate, { signal: attempt.signal });
+        if (!response.ok) throw new Error('שירות המקורות אינו זמין כרגע.');
+        return await response.json();
+      } catch (error) {
+        if (signal.aborted) throw error;
+        failure = attempt.signal.aborted ? new Error('הטעינה מספריא ארכה זמן רב מדי. נסו שוב.') : error;
+      } finally {
+        clearTimeout(timer);
+        signal.removeEventListener('abort', cancel);
+      }
+    }
+    throw failure;
+  }
   function validateRemoteResponse(source, data) {
     const remote = source.remoteLoad;
     const shape = remote?.expectedShape;
@@ -386,9 +421,7 @@
       this.empty('טוענים את מילות הזוהר לפרשה…');
       this.setStatus('הזוהר נטען ישירות מספריא. הטעינה דורשת חיבור לאינטרנט.');
       try {
-        const response = await fetch(url, { signal });
-        if (!response.ok) throw new Error('שירות המקורות אינו זמין כרגע.');
-        const data = await response.json();
+        const data = await fetchZohar(url, signal);
         if (request !== this.request || this.destroyed) return;
         const validated = validateRemoteResponse(source, data);
         const segments = validated.segments.map(item => ({ ref: item.ref, text: plainSefariaText(item.rawHTML) }));
