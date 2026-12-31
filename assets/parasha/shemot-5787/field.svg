@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 431" width="500" height="431" role="img" aria-labelledby="title desc" xml:lang="he">
+<title id="title">את מי רואה הרועה?</title><desc id="desc">העדר — הכבשים זקוקות למזון • בעל השדה — היבול שייך לאדם אחר • הרועה — מחפש מרעה שמותר לרעות בו</desc>
+<rect width="500" height="431" rx="18" fill="#151b24"/>
+<text x="250" y="42" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" font-family="Arial, Liberation Sans, sans-serif" font-size="25" font-weight="700" fill="#edbd78">את מי רואה הרועה?</text>
+<rect x="33" y="67" width="434" height="81" rx="15" fill="#202b39" stroke="#94bcdf" stroke-width="1.45"/>
+<text x="250" y="99" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" font-family="Arial, Liberation Sans, sans-serif" font-size="23" font-weight="700" fill="#f4eee2">העדר</text>
+<text x="250" y="127" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" font-family="Arial, Liberation Sans, sans-serif" font-size="19" font-weight="400" fill="#a2ceef">הכבשים זקוקות למזון</text>
+<path d="M250 152v24m-7 -7l7 7 7 -7" fill="none" stroke="#edbd78" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="33" y="182" width="434" height="81" rx="15" fill="#202b39" stroke="#94bcdf" stroke-width="1.45"/>
+<text x="250" y="214" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" font-family="Arial, Liberation Sans, sans-serif" font-size="23" font-weight="700" fill="#f4eee2">בעל השדה</text>
+<text x="250" y="242" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" font-family="Arial, Liberation Sans, sans-serif" font-size="19" font-weight="400" fill="#a2ceef">היבול שייך לאדם אחר</text>
+<path d="M250 267v24m-7 -7l7 7 7 -7" fill="none" stroke="#edbd78" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="33" y="297" width="434" height="81" rx="15" fill="#293748" stroke="#edbd78" stroke-width="1.45"/>
+<text x="250" y="329" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" font-family="Arial, Liberation Sans, sans-serif" font-size="23" font-weight="700" fill="#f4eee2">הרועה</text>
+<text x="250" y="357" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" font-family="Arial, Liberation Sans, sans-serif" font-size="19" font-weight="400" fill="#a2ceef">מחפש מרעה שמותר לרעות בו</text>
+<text x="250" y="412" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" font-family="Arial, Liberation Sans, sans-serif" font-size="17" font-weight="400" fill="#c2d0de">המחשה בעקבות שמות שע״ב</text>
+</svg>
